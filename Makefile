@@ -119,16 +119,10 @@ images: build-images push-images ## Build and push all application images
 # ----------------------------------------------------------------------------
 # TLS Certificates (3.-certificates)
 # ----------------------------------------------------------------------------
-certs: ## Regenerate TLS certificates and update Kubernetes Secret manifests
+certs: ## Regenerate TLS key/certificate and render the (git-ignored) Secret manifests
 	@echo ">> Regenerating TLS certificate and private key..."
 	@3.-certificates/generate.sh
-	@echo ">> Updating Kubernetes Secret manifests in 7.-k8s-manifests..."
-	@python3 -c "import base64; \
-crt = base64.b64encode(open('3.-certificates/server.crt','rb').read()).decode('utf-8'); \
-key = base64.b64encode(open('3.-certificates/server.key','rb').read()).decode('utf-8'); \
-open('7.-k8s-manifests/server-app-1.0.0/secret-tls.yaml','w').write(f'apiVersion: v1\ndata:\n  tls.crt: {crt}\n  tls.key: {key}\nkind: Secret\nmetadata:\n  name: server-tls-secret\n  namespace: $(NAMESPACE)\ntype: kubernetes.io/tls\n'); \
-open('7.-k8s-manifests/server-app-1.0.0/server-backend-ca.yaml','w').write(f'apiVersion: v1\ndata:\n  ca.crt: {crt}\nkind: Secret\nmetadata:\n  name: server-backend-ca\n  namespace: $(NAMESPACE)\n'); \
-open('7.-k8s-manifests/client-app-1.0.0/client-secret.yaml','w').write(f'apiVersion: v1\ndata:\n  server.crt: {crt}\nkind: Secret\nmetadata:\n  name: client-secret\n  namespace: $(NAMESPACE)\n');"
+	@NAMESPACE=$(NAMESPACE) 3.-certificates/render-secrets.sh
 	@echo ">> Certificates and Secrets updated successfully."
 
 # ----------------------------------------------------------------------------

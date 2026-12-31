@@ -7,8 +7,12 @@ Este directorio almacena los certificados X.509 y la clave privada TLS utilizado
 ## 📄 Contenido del Directorio
 
 * **`san.cnf`**: Archivo de configuración OpenSSL con extensiones SAN (*Subject Alternative Name*) y capacidad de CA básica (`CA:TRUE`).
-* **`server.crt`**: Certificado X.509 autofirmado válido hasta Septiembre de 2028.
-* **`server.key`**: Clave privada RSA de 2048 bits correspondiente al certificado.
+* **`generate.sh`**: Genera una clave privada RSA 2048 y un certificado X.509 autofirmado (730 días).
+* **`render-secrets.sh`**: Genera los `Secrets` de Kubernetes de `7.-k8s-manifests/` a partir de `server.crt` y `server.key`.
+* **`ensure-certs.sh`**: Ejecuta los dos anteriores **solo si faltan** los archivos. Lo llaman `deploy.sh` y `ms-prepare.sh`.
+
+> 🔐 **`server.key`, `server.crt` y los `Secrets` generados no se versionan** (están en `.gitignore`).
+> Cada entorno genera su propia clave de laboratorio la primera vez que despliega. Nunca hagas commit de una clave privada, aunque sea de pruebas.
 
 ---
 
@@ -30,26 +34,23 @@ Configurados en [`san.cnf`](san.cnf):
 
 ---
 
-## 🔄 Cómo Regenerar los Certificados (Opcional)
+## 🔄 Cómo Generar / Regenerar los Certificados
 
-Si necesitas emitir un nuevo certificado con fechas extendidas o dominios adicionales:
+Se generan automáticamente al desplegar. Para forzar una clave y un certificado nuevos (por ejemplo, para extender fechas o añadir dominios en `san.cnf`):
 
 ```bash
-openssl req -x509 -nodes -days 730 -newkey rsa:2048 \
-  -keyout 3.-certificates/server.key \
-  -out 3.-certificates/server.crt \
-  -config 3.-certificates/san.cnf \
-  -extensions v3_ca
+make certs
+# equivalente a:
+3.-certificates/generate.sh && 3.-certificates/render-secrets.sh
 ```
 
 ---
 
 ## ☸️ Despliegue en Kubernetes (Secret)
 
-Para que los pods en Kubernetes puedan montar estos certificados en sus contenedores (tanto la app Python como el sidecar de Envoy):
+`7.-k8s-manifests/deploy.sh` aplica los `Secrets` generados (`server-tls-secret`, `server-backend-ca` y `client-secret`). Si prefieres crearlos a mano:
 
 ```bash
-# Crear el Secret server-tls-secret en el namespace opa-ms
 kubectl create secret tls server-tls-secret \
   --cert=3.-certificates/server.crt \
   --key=3.-certificates/server.key \

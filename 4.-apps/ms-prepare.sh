@@ -14,6 +14,7 @@ kubectl apply -f "$ROOT_DIR/7.-k8s-manifests/namespace.yaml"
 # Create ServiceAccount and RBAC
 kubectl apply -f "$ROOT_DIR/7.-k8s-manifests/rbac.yaml"
 
-# Apply TLS secrets
+# Apply TLS secrets (generated locally if missing; never committed)
+"$ROOT_DIR/3.-certificates/ensure-certs.sh"
 kubectl apply -f "$ROOT_DIR/7.-k8s-manifests/server-app-1.0.0/secret-tls.yaml"
 kubectl apply -f "$ROOT_DIR/7.-k8s-manifests/client-app-1.0.0/client-secret.yaml"

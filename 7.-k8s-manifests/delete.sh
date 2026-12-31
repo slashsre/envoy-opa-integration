@@ -9,14 +9,14 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 echo "==> Deleting Client App..."
 kubectl delete -f "$SCRIPT_DIR/client-app-1.0.0/service.yaml" --ignore-not-found
 kubectl delete -f "$SCRIPT_DIR/client-app-1.0.0/deployment.yaml" --ignore-not-found
-kubectl delete -f "$SCRIPT_DIR/client-app-1.0.0/client-secret.yaml" --ignore-not-found
+kubectl delete secret client-secret -n opa-ms --ignore-not-found
 
 echo "==> Deleting Server App..."
 kubectl delete -f "$SCRIPT_DIR/server-app-1.0.0/ingress.yaml" --ignore-not-found
 kubectl delete -f "$SCRIPT_DIR/server-app-1.0.0/service.yaml" --ignore-not-found
 kubectl delete -f "$SCRIPT_DIR/server-app-1.0.0/deployment.yaml" --ignore-not-found
-kubectl delete -f "$SCRIPT_DIR/server-app-1.0.0/secret-tls.yaml" --ignore-not-found
-kubectl delete -f "$SCRIPT_DIR/server-app-1.0.0/server-backend-ca.yaml" --ignore-not-found
+kubectl delete secret server-tls-secret -n opa-ms --ignore-not-found
+kubectl delete secret server-backend-ca -n opa-ms --ignore-not-found
 
 echo "==> Deleting Envoy ConfigMap..."
 kubectl delete configmap envoy-proxy-config -n opa-ms --ignore-not-found
