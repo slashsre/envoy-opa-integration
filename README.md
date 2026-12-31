@@ -51,9 +51,11 @@ Cliente Externo / Ingress / Client App
 │
 ├── 3.-certificates/                    # Certificados TLS X.509 y configuración OpenSSL
 │   ├── san.cnf                         # Config OpenSSL con SANs para opa-ms
-│   ├── generate.sh                     # Script para generar certs con OpenSSL
-│   ├── server.crt                      # Certificado X.509 (válido hasta 2028)
-│   └── server.key                      # Clave privada RSA 2048 bits
+│   ├── generate.sh                     # Genera clave + certificado autofirmado con OpenSSL
+│   ├── render-secrets.sh               # Genera los Secrets de 7.-k8s-manifests a partir de los certs
+│   ├── ensure-certs.sh                 # Crea ambos solo si faltan (lo usan deploy.sh y ms-prepare.sh)
+│   ├── server.crt                      # (generado localmente, ignorado por git)
+│   └── server.key                      # (generado localmente, ignorado por git)
 │
 ├── 4.-apps/                            # Microservicios Python Flask
 │   ├── client-app-1.0.0/               # Endpoint: /api/client/v1
@@ -85,14 +87,14 @@ Cliente Externo / Ingress / Client App
 │
 ├── 7.-k8s-manifests/                   # Manifiestos de despliegue para Kubernetes
 │   ├── client-app-1.0.0/               # Client Deployment, Service y Secret
-│   │   ├── client-secret.yaml
+│   │   ├── client-secret.yaml          # (generado, ignorado por git)
 │   │   ├── deployment.yaml
 │   │   └── service.yaml
 │   ├── server-app-1.0.0/               # Server Deployment, Service, Ingress y Secret
 │   │   ├── deployment.yaml
 │   │   ├── ingress.yaml
-│   │   ├── secret-tls.yaml
-│   │   ├── server-backend-ca.yaml
+│   │   ├── secret-tls.yaml             # (generado, ignorado por git)
+│   │   ├── server-backend-ca.yaml      # (generado, ignorado por git)
 │   │   └── service.yaml
 │   ├── deploy.sh                       # Script para desplegar todo en el namespace opa-ms
 │   ├── delete.sh                       # Script para eliminar todos los recursos
@@ -103,6 +105,8 @@ Cliente Externo / Ingress / Client App
 ```
 
 ---
+
+> 🔐 **Certificados y claves:** la clave privada y los `Secrets` TLS **no se versionan**. Se generan en local la primera vez que se despliega (`make install`, `deploy.sh` o `ms-prepare.sh` llaman a `3.-certificates/ensure-certs.sh`), así cada entorno tiene su propia clave de laboratorio. Para regenerarlos: `make certs`.
 
 ## 🛠️ Simulación Completa con KinD y Makefile
 
@@ -157,7 +161,7 @@ El script se encarga de:
 1. Crear el namespace `opa-ms`.
 2. Crear el ConfigMap de Envoy (`envoy-proxy-config`) llamando a `5.-envoy/01-configmap-envoy-create.sh`.
 3. Configurar el `ServiceAccount` y los roles RBAC requeridos.
-4. Aplicar los `Secrets` TLS generados desde `3.-certificates`.
+4. Generar (si no existen) y aplicar los `Secrets` TLS a partir de `3.-certificates`.
 5. Desplegar `client-app` y `server-app` con sus sidecars de Envoy e initContainers `proxy-init`.
 6. Exponer los servicios y el ingress en el puerto `8443`.
 

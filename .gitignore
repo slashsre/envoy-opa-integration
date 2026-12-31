@@ -1,0 +1,36 @@
+# ---------- Material TLS y secretos (se generan en local, nunca se versionan) ----------
+*.key
+*.pem
+*.p12
+*.pfx
+*.csr
+3.-certificates/server.crt
+3.-certificates/*.srl
+# Secrets de Kubernetes generados por 3.-certificates/render-secrets.sh
+7.-k8s-manifests/server-app-1.0.0/secret-tls.yaml
+7.-k8s-manifests/server-app-1.0.0/server-backend-ca.yaml
+7.-k8s-manifests/client-app-1.0.0/client-secret.yaml
+# Carpetas certs/ que las apps detectan en local
+**/certs/
+
+# ---------- Credenciales y configuración local ----------
+.env
+.env.*
+!.env.example
+*.kubeconfig
+kubeconfig
+*.token
+.jwt
+
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# ---------- Editor / SO ----------
+.DS_Store
+.idea/
+.vscode/
+*.swp

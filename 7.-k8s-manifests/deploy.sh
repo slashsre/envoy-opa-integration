@@ -17,6 +17,7 @@ echo "==> Creating ServiceAccount and RBAC..."
 kubectl apply -f "$SCRIPT_DIR/rbac.yaml"
 
 echo "==> Deploying TLS secrets..."
+"$ROOT_DIR/3.-certificates/ensure-certs.sh"
 kubectl apply -f "$SCRIPT_DIR/server-app-1.0.0/secret-tls.yaml"
 kubectl apply -f "$SCRIPT_DIR/client-app-1.0.0/client-secret.yaml"
 

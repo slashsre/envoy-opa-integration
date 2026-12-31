@@ -1,0 +1,8 @@
+# Configuración de gitleaks: reglas por defecto + falsos positivos revisados.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "JWT de prueba usado por los tests de OPA (claims role/sub/nbf/exp, sin emisor real)"
+targetRules = ["jwt"]
+paths = ['''6\.-opa/regos/policy_test\.rego$''']
